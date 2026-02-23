@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Recent Orders</h1>
+            <p class="page-subtitle">Manage and track recent customer orders</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- ===================== ORDERS SECTION ===================== -->
+    <div class="card mb-3">
+        <div class="card-header justify-between">
+            <div class="flex items-center gap-10">
+                <i class="fas fa-shopping-bag text-primary"></i>
+                <span>Orders Management</span>
+            </div>
+            <div class="filter-controls">
+                <button type="button" class="filter-btn active" data-filter="all"><i class="fas fa-list"></i>
+                    All</button>
+                <button type="button" class="filter-btn" data-filter="completed"><i class="fas fa-check-circle"></i>
+                    Completed</button>
+                <button type="button" class="filter-btn" data-filter="other"><i class="fas fa-clock"></i>
+                    Others</button>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            {% if orders %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                    {% for order in orders %}
+                    <tr class="order-row" data-status="{{ order.status|lower }}">
+                        <td class="font-bold">#{{ order.id }}</td>
+                        <td>{{ order.user.username }}</td>
+                        <td class="font-bold text-primary">₹{{ order.total_amount }}</td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'orders:update_order_status' order.id %}"
+                                class="flex gap-20">
+                                {% csrf_token %}
+                                <select name="status" class="table-select">
+                                    {% for val, label in ORDER_STATUS_CHOICES %}
+                                    <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center p-25 text-muted">No orders available.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        function initFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            if (filterBtns.length === 0) return;
+
+            filterBtns.forEach(btn => {
+                btn.onclick = function () {
+                    const filter = this.getAttribute('data-filter');
+                    const orderRows = document.querySelectorAll('.order-row');
+
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    orderRows.forEach(row => {
+                        const status = row.getAttribute('data-status');
+                        if (filter === 'all') {
+                            row.classList.remove('hidden-row');
+                        } else if (filter === 'completed') {
+                            status === 'completed' ? row.classList.remove('hidden-row') : row.classList.add('hidden-row');
+                        } else if (filter === 'other') {
+                            status !== 'completed' ? row.classList.remove('hidden-row') : row.classList.add('hidden-row');
+                        }
+                    });
+
+                    const visibleRows = Array.from(orderRows).filter(row => !row.classList.contains('hidden-row'));
+                    let emptyMsg = document.getElementById('no-matches-msg');
+
+                    if (visibleRows.length === 0) {
+                        if (!emptyMsg) {
+                            const tbody = document.getElementById('orders-table-body');
+                            const tr = document.createElement('tr');
+                            tr.id = 'no-matches-msg';
+                            tr.innerHTML = `<td colspan="5" class="text-center p-25 text-muted">No orders match this filter.</td>`;
+                            tbody.appendChild(tr);
+                        }
+                    } else if (emptyMsg) {
+                        emptyMsg.remove();
+                    }
+                };
+            });
+        }
+        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initFilters) : initFilters();
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Cart{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">🛒 My Cart</h1>
+            <p class="page-subtitle">Review your items before checkout</p>
+        </div>
+        <a href="{% url 'menu_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+    </div>
+
+    {% if cart.cart_items.all %}
+    <div class="cart-container">
+        <!-- Cart Items -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-shopping-basket text-primary"></i> Cart Items ({{ cart.item_count }})
+            </div>
+
+            <div class="card-body p-0">
+                {% for item in cart.cart_items.all %}
+                <div class="cart-item">
+                    {% if item.menu_item.image %}
+                    <img src="{{ item.menu_item.image.url }}" alt="{{ item.menu_item.name }}" class="cart-item-img">
+                    {% else %}
+                    <div class="cart-item-img-placeholder">🍽️</div>
+                    {% endif %}
+
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">{{ item.menu_item.name }}</div>
+                        <div class="cart-item-price">₹{{ item.menu_item.price }} each</div>
+
+                        {% if item.menu_item.is_vegetarian %}
+                        <span class="badge-veg">🌱 Veg</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="qty-controls">
+                        <form method="post" action="{% url 'orders:update_cart' item.pk %}" class="flex">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="decrease">
+                            <button type="submit" class="qty-btn">−</button>
+                        </form>
+
+                        <span class="qty-num">{{ item.quantity }}</span>
+
+                        <form method="post" action="{% url 'orders:update_cart' item.pk %}" class="flex">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="increase">
+                            <button type="submit" class="qty-btn">+</button>
+                        </form>
+                    </div>
+
+                    <div class="cart-item-subtotal">
+                        ₹{{ item.subtotal|floatformat:2 }}
+                    </div>
+
+                    <form method="post" action="{% url 'orders:update_cart' item.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove">
+                        <button type="submit" class="btn btn-sm text-danger" title="Remove item">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="cart-summary animate-fade">
+            <h3 class="mb-3">Order Summary</h3>
+
+            <div class="flex flex-col gap-2 mb-3">
+                {% for item in cart.cart_items.all %}
+                <div class="summary-row">
+                    <span>{{ item.menu_item.name }} × {{ item.quantity }}</span>
+                    <span>₹{{ item.subtotal|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-row total">
+                <span>Total Amount</span>
+                <span class="text-primary">₹{{ cart.total|floatformat:2 }}</span>
+            </div>
+
+            <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg w-100 mt-2">
+                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state animate-fade">
+        <div class="icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted mb-3">Looks like you haven't added anything yet.</p>
+        <a href="{% url 'menu_list' %}" class="btn btn-primary">
+            <i class="fas fa-utensils"></i> Browse Menu
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

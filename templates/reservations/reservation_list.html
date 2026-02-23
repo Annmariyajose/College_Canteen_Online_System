@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Reservations - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reservation.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">My Reservations</h2>
+            <p class="page-subtitle">Your upcoming dining plans at CampusCanteen</p>
+        </div>
+        <a href="{% url 'make_reservation' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Book a Table
+        </a>
+    </div>
+
+    {% if reservations %}
+    <div class="flex flex-col gap-2">
+        {% for res in reservations %}
+        <div class="card res-card animate-fade">
+            <div class="res-date-box">
+                <div class="res-date-day">{{ res.reservation_date|date:"d" }}</div>
+                <div class="res-date-month">{{ res.reservation_date|date:"M" }}</div>
+            </div>
+
+            <div class="res-info">
+                <div class="flex items-center gap-20 mb-1">
+                    <h3 class="text-xl">{{ res.reservation_time|time:"H:i" }}</h3>
+                    <span class="status-badge status-{{ res.status }}">
+                        {{ res.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap gap-20 text-sm text-secondary">
+                    <span><i class="fas fa-users text-primary"></i> {{ res.num_guests }} Guests</span>
+                    <span><i class="fas fa-chair text-primary"></i> {{ res.table|default:"Table TBD" }}</span>
+                    <span><i class="fas fa-hashtag text-primary"></i> #{{ res.id }}</span>
+                </div>
+
+                {% if res.special_requests %}
+                <div class="mt-2 text-sm italic p-2 bg-light border-left">
+                    <i class="fas fa-quote-left text-xs opacity-50"></i> {{ res.special_requests }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex gap-20">
+                <a href="{% url 'reservation_detail' res.pk %}" class="btn btn-secondary btn-sm">Details</a>
+                {% if res.status == 'pending' or res.status == 'confirmed' %}
+                <form method="post" action="{% url 'cancel_reservation' res.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm"
+                        onclick="return confirm('Are you sure you want to cancel this reservation?')">
+                        Cancel
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state animate-fade">
+        <div class="icon">📅</div>
+        <h3>No reservations found</h3>
+        <p class="text-muted mb-3">Planning a meeting or lunch with friends? Book a table in advance!</p>
+        <a href="{% url 'make_reservation' %}" class="btn btn-primary">Book Your First Table</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

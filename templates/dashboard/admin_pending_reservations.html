@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/admin_dashboard.css' %}">
+<style>
+    .border-warning {
+        border: 1px solid #f1c40f !important;
+    }
+
+    .bg-warning-light {
+        background-color: rgba(241, 196, 15, 0.05) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Action Required</h1>
+            <p class="page-subtitle">Pending table reservations needing approval</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card mb-3 border-warning">
+        <div class="card-header bg-warning-light">
+            <i class="fas fa-clock text-warning"></i> Pending Reservations
+        </div>
+        <div class="card-body p-0">
+            {% if pending_reservations_list %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Schedule</th>
+                        <th>Guests</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in pending_reservations_list %}
+                    <tr>
+                        <td class="font-bold">#{{ res.id }}</td>
+                        <td>{{ res.user.username }}</td>
+                        <td>{{ res.reservation_date|date:"M d" }} @ {{ res.reservation_time }}</td>
+                        <td>{{ res.num_guests }}</td>
+                        <td>
+                            <div class="flex gap-10">
+                                <form method="post" action="{% url 'update_reservation_status' res.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="confirmed">
+                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                </form>
+                                <form method="post" action="{% url 'update_reservation_status' res.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="cancelled">
+                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center p-50 text-muted">
+                <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                <h3>All Caught Up!</h3>
+                <p>No pending reservations to show.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

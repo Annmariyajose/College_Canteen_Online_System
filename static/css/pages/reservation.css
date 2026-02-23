@@ -1,0 +1,193 @@
+/* Reservation Styles */
+
+.reservation-form-container {
+    max-width: 800px;
+}
+
+.reservation-form-container input[type="date"],
+.reservation-form-container select,
+.form-control {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 10px 15px !important;
+    font-size: 14px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background-color: var(--white) !important;
+    color: var(--text) !important;
+    box-sizing: border-box !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Focus effect */
+.reservation-form-container input[type="date"]:focus,
+.reservation-form-container select:focus,
+.form-control:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 8px rgba(108, 92, 231, 0.25) !important;
+    outline: none !important;
+}
+
+/* Remove default select styling */
+.reservation-form-container select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
+}
+
+/* Date picker customization */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+/* Card Improvements */
+.res-card {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 25px;
+    transition: var(--transition);
+}
+
+.res-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+}
+
+.res-date-box {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    min-width: 90px;
+    box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+}
+
+.res-date-day {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.res-date-month {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+}
+
+.res-info {
+    flex: 1;
+}
+
+.table-card {
+    transition: var(--transition);
+    border-left: 5px solid var(--secondary);
+}
+
+.table-card:hover {
+    transform: scale(1.02);
+}
+
+.secondary-icon {
+    background: rgba(0, 206, 201, 0.1);
+    color: var(--secondary);
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+    .res-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+}
+.text-xl {
+        font-size: 1.5rem;
+    }
+
+    .bg-light {
+        background: var(--bg);
+    }
+
+    .border-left {
+        border-left: 3px solid var(--primary);
+        border-radius: 4px;
+    }
+
+    .items-center {
+        align-items: center;
+    }
+    body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #6c5ce7;
+        }
+
+        .header h1 {
+            color: #6c5ce7;
+            margin: 0;
+        }
+
+        .content {
+            padding: 20px 0;
+        }
+
+        .details {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #d63031;
+        }
+
+        .status.confirmed {
+            color: #00b894;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #6c5ce7;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }

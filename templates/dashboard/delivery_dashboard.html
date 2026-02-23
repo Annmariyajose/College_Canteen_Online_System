@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Delivery Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/delivery_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout animate-fade">
+    <aside class="sidebar">
+        <div class="user-info-box">
+            <div class="nav-avatar">{{ user.first_name|first|upper }}</div>
+            <div>
+                <div class="font-bold">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-primary text-xs">🚚 Delivery Person</div>
+            </div>
+        </div>
+        <div class="sidebar-title">Main</div>
+        <a href="{% url 'dashboard' %}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+        <a href="{% url 'delivery_list' %}" class="sidebar-link"><span class="icon">🚚</span> My Deliveries</a>
+
+        <div class="sidebar-title">Account</div>
+        <a href="{% url 'profile' %}" class="sidebar-link"><span class="icon">👤</span> Profile</a>
+        <form action="{% url 'logout' %}" method="post" id="logout-form-delivery" class="hidden">{% csrf_token %}
+        </form>
+        <a href="#" class="sidebar-link text-danger"
+            onclick="document.getElementById('logout-form-delivery').submit(); return false;">
+            <span class="icon">🚪</span> Logout
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Delivery Dashboard 🚚</h1>
+                <p class="page-subtitle">Manage and track your active deliveries</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card orange">
+                <div class="stat-icon">📬</div>
+                <div class="stat-info">
+                    <h3>{{ pending_deliveries.count }}</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-icon">🚚</div>
+                <div class="stat-info">
+                    <h3>{{ in_transit.count }}</h3>
+                    <p>In Transit</p>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>{{ completed_today.count }}</h3>
+                    <p>Completed Today</p>
+                </div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                    <h3>{{ total_delivered }}</h3>
+                    <p>Total Delivered</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-box text-primary"></i> Assigned Deliveries
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Address</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for delivery in my_deliveries %}
+                            <tr>
+                                <td class="font-bold text-primary">#{{ delivery.order.id }}</td>
+                                <td>{{ delivery.order.user.get_full_name|default:delivery.order.user.username }}</td>
+                                <td class="text-secondary text-sm address-cell">
+                                    {{ delivery.delivery_address|default:"Campus Canteen" }}
+                                </td>
+                                <td class="font-bold">₹{{ delivery.order.total_amount }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ delivery.status }}">
+                                        {{ delivery.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if delivery.status != 'delivered' %}
+                                    <form method="post" action="{% url 'update_delivery_status' delivery.pk %}"
+                                        class="flex gap-20">
+                                        {% csrf_token %}
+                                        <select name="status" class="table-select-sm">
+                                            <option value="picked_up" {% if delivery.status == 'picked_up' %}selected{%endif %}>Picked Up</option>
+                                            <option value="in_transit" {% if delivery.status == 'in_transit' %}selected{%endif %}>In Transit</option>
+                                            <option value="delivered" {% if delivery.status == 'delivered' %}selected{%endif %}>Delivered</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="text-success text-sm font-bold"><i class="fas fa-check-circle"></i>
+                                        Completed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center p-25 text-muted">No deliveries assigned for now.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

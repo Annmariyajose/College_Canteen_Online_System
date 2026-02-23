@@ -1,0 +1,127 @@
+/* Authentication Styles */
+
+.auth-wrapper {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at center top, rgba(108, 92, 231, 0.08) 0%, transparent 60%);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.auth-container {
+    background: var(--white);
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.auth-title {
+    font-size: 1.8rem;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.auth-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.auth-footer a {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.demo-box {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(108, 92, 231, 0.03);
+    border: 1px solid rgba(108, 92, 231, 0.1);
+    border-radius: var(--radius);
+}
+
+.demo-title {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.demo-item {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 2;
+}
+
+.demo-item code {
+    color: var(--primary);
+    background: rgba(108, 92, 231, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+/* Register Specific */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 576px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    z-index: 5;
+}
+
+.input-wrapper .form-control {
+    padding-left: 45px;
+}
+
+.error-box {
+    background: rgba(255, 118, 117, 0.05);
+    border: 1px solid rgba(255, 118, 117, 0.1);
+}
+
+.ml-2 {
+    margin-left: 1rem;
+}

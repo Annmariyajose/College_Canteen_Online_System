@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book a Table - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reservation.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Reserve a Table</h1>
+            <p class="page-subtitle">Check availability and book your favorite spot in the canteen.</p>
+        </div>
+    </div>
+
+    <div class="card p-25 reservation-form-container mx-auto">
+        <h2 class="mb-3 text-primary">
+            <i class="fas fa-calendar-alt"></i> Reservation Details
+        </h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="grid-2 mb-2">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="reservation_date" class="form-control" required min="{{ current_date }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time Slot</label>
+                    <select name="reservation_time" class="form-control" required>
+                        <option value="11:00">11:00 AM - 12:00 PM</option>
+                        <option value="12:00">12:00 PM - 01:00 PM</option>
+                        <option value="13:00">01:00 PM - 02:00 PM</option>
+                        <option value="14:00">02:00 PM - 03:00 PM</option>
+                        <option value="17:00">05:00 PM - 06:00 PM</option>
+                        <option value="18:00">06:00 PM - 07:00 PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2 mb-2">
+                <div class="form-group">
+                    <label class="form-label">Number of Guests</label>
+                    <input type="number" name="num_guests" class="form-control" value="1" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferred Location</label>
+                    <select name="location_pref" class="form-control">
+                        <option value="any">Any Available Spot</option>
+                        <option value="window">Beside the Window</option>
+                        <option value="indoor">Indoor Central</option>
+                        <option value="outdoor">Outdoor Terrace</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Special Requests (Optional)</label>
+                <textarea name="special_requests" class="form-control" rows="3"
+                    placeholder="E.g. Birthday celebration, quiet corner, etc..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="fas fa-search"></i> Check Availability & Book
+            </button>
+        </form>
+    </div>
+
+    <div class="mt-2">
+        <h3 class="mb-2"><i class="fas fa-couch"></i> Our Tables</h3>
+        <div class="food-grid">
+            {% for table in tables %}
+            <div class="card p-25 animate-fade table-card">
+                <div class="stat-icon secondary-icon">
+                    <i class="fas fa-chair"></i>
+                </div>
+                <div>
+                    <div class="font-bold">Table {{ table.table_number }}</div>
+                    <div class="text-xs text-muted">Capacity: {{ table.capacity }} persons</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

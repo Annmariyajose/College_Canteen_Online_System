@@ -1,0 +1,131 @@
+/* Home Page Styles */
+
+/* Hero Section */
+.hero-section {
+    text-align: center;
+    padding: 100px 0 60px;
+}
+
+.hero-badge {
+    background: rgba(108, 92, 231, 0.05);
+    padding: 10px 20px;
+    border-radius: 30px;
+    display: inline-block;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    line-height: 1.1;
+    margin-bottom: 25px;
+}
+
+.hero-title span {
+    color: var(--primary);
+}
+
+.hero-p {
+    max-width: 600px;
+    margin: 0 auto 40px;
+    font-size: 1.1rem;
+    opacity: 0.7;
+}
+
+/* Section Titles */
+.section-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.section-subtitle {
+    opacity: 0.6;
+}
+
+/* Food Cards (Shared with Menu List) */
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.food-card {
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    border: 1px solid var(--border);
+}
+
+.food-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+.food-card-img-wrapper {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+    background: #f9f9f9;
+}
+
+.food-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.food-card-price-tag {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--white);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.food-card-content {
+    padding: 25px;
+}
+
+.food-card-title {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+}
+
+.food-card-desc {
+    font-size: 0.9rem;
+    opacity: 0.6;
+    height: 45px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.food-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rating-stars {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #f1c40f;
+    font-size: 0.9rem;
+}
+
+.food-card-placeholder-icon {
+    font-size: 3rem;
+}

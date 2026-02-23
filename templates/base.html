@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Canteen{% endblock %}</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="brand">
+                <i class="fas fa-utensils"></i>
+                <span>CampusCanteen</span>
+            </a>
+
+            <div class="mobile-toggle" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="{% url 'menu_list' %}"><i class="fas fa-pizza-slice"></i> Menu</a></li>
+
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url 'orders:cart' %}">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            {% if cart_count %}
+                            <span class="cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li><a href="{% url 'orders:order_list' %}"><i class="fas fa-calendar-check"></i> Orders</a></li>
+                    <li><a href="{% url 'reservation_list' %}"><i class="fas fa-couch"></i> Reservations</a></li>
+
+                    {% if user.is_admin_user %}
+                    <li><a href="{% url 'dashboard' %}" class="text-primary font-bold"><i
+                                class="fas fa-user-shield"></i> Admin</a></li>
+                    {% endif %}
+
+                    <li class="nav-user">
+                        <a href="{% url 'profile' %}" class="nav-avatar">
+                        </a>
+                        <form action="{% url 'logout' %}" method="post" class="hidden" id="logout-form">
+                            {% csrf_token %}
+                        </form>
+                        <a href="#" onclick="document.getElementById('logout-form').submit(); return false;"
+                            class="text-danger">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Login</a></li>
+                    <li><a href="{% url 'register' %}" class="btn btn-primary btn-sm">Join Now</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">
+                <i class="fas fa-info-circle msg-icon"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+            document.getElementById('main-nav').classList.toggle('active');
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

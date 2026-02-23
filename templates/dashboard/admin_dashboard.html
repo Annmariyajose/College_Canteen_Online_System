@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-subtitle">Manage canteen orders and reservations</p>
+        </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid mb-3">
+        <div class="stat-card">
+            <div class="stat-icon"
+                style="background: rgba(108, 92, 231, 0.1); color: var(--primary); padding: 10px; border-radius: 50%;">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ pending_orders }}</h3>
+                <p class="text-muted">Pending Orders</p>
+            </div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--success);">
+            <div class="stat-icon"
+                style="background: rgba(0, 184, 148, 0.1); color: var(--success); padding: 10px; border-radius: 50%;">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ pending_reservations }}</h3>
+                <p class="text-muted">Pending Reservations</p>
+            </div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--secondary);">
+            <div class="stat-icon"
+                style="background: rgba(0, 206, 201, 0.1); color: var(--secondary); padding: 10px; border-radius: 50%;">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="stat-info">
+                <h3>₹{{ total_revenue|floatformat:0 }}</h3>
+                <p class="text-muted">Total Revenue</p>
+            </div>
+        </div>
+        <div class="stat-card" style="border-left-color: #f0932b;">
+            <div class="stat-icon"
+                style="background: rgba(240, 147, 43, 0.1); color: #f0932b; padding: 10px; border-radius: 50%;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_users }}</h3>
+                <p class="text-muted">Total Customers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== QUICK MANAGEMENT SECTION ===================== -->
+    <div class="quick-management-grid">
+        <!-- PENDING RESERVATIONS CARD -->
+        <div class="card management-card">
+            <div class="card-header bg-warning-light">
+                <div class="flex items-center gap-10">
+                    <i class="fas fa-clock text-warning"></i>
+                    <span>Action Required</span>
+                </div>
+                {% if pending_reservations > 0 %}
+                <span class="badge badge-danger">{{ pending_reservations }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4 text-sm">Review and approve new table reservation requests.</p>
+                <a href="{% url 'admin_pending_reservations' %}" class="btn btn-warning btn-sm w-100">
+                    Manage Pending <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- RECENT ORDERS CARD -->
+        <div class="card management-card">
+            <div class="card-header">
+                <div class="flex items-center gap-10">
+                    <i class="fas fa-shopping-bag text-primary"></i>
+                    <span>Recent Orders</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4 text-sm">View, track and update status of recent customer orders.</p>
+                <a href="{% url 'admin_recent_orders' %}" class="btn btn-primary btn-sm w-100">
+                    View Orders <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- RECENT RESERVATIONS CARD -->
+        <div class="card management-card">
+            <div class="card-header">
+                <div class="flex items-center gap-10">
+                    <i class="fas fa-calendar-check text-success"></i>
+                    <span>Recent Reservations</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4 text-sm">Monitor all table bookings and guest schedules.</p>
+                <a href="{% url 'admin_recent_reservations' %}" class="btn btn-success btn-sm w-100">
+                    All Reservations <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- MENU OVERVIEW CARD -->
+        <div class="card management-card">
+            <div class="card-header">
+                <div class="flex items-center gap-10">
+                    <i class="fas fa-utensils text-secondary"></i>
+                    <span>Menu Overview</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4 text-sm">Browse canteen items and categories currently available.</p>
+                <a href="{% url 'admin_menu_overview' %}" class="btn btn-secondary btn-sm w-100">
+                    Explore Menu <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- DELIVERY REGISTRATION CARD -->
+        <div class="card management-card">
+            <div class="card-header" style="background: rgba(108, 92, 231, 0.05);">
+                <div class="flex items-center gap-10">
+                    <i class="fas fa-user-plus text-primary"></i>
+                    <span>Personnel</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4 text-sm">Register new delivery staff to handle order fulfillments.</p>
+                <a href="{% url 'register_delivery_person' %}" class="btn btn-primary btn-sm w-100">
+                    Register Staff <i class="fas fa-id-card ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

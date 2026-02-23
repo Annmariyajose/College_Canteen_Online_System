@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Reservation Details - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reservation.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container detail-container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">📅 Reservation Details</h1>
+            <p class="page-subtitle">Viewing reservation information</p>
+        </div>
+        <a href="{% url 'reservation_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="fas fa-receipt text-primary"></i> Reservation #{{ reservation.id }}</div>
+
+        <div class="card-body p-25">
+            <div class="flex flex-col gap-2">
+                <p><strong>Name:</strong> {{ reservation.name }}</p>
+                <p><strong>Date:</strong> {{ reservation.reservation_date|date:"F d, Y" }}</p>
+                <p><strong>Time:</strong> {{ reservation.reservation_time|time:"H:i" }}</p>
+                <p><strong>Guests:</strong> {{ reservation.num_guests }}</p>
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status-badge status-{{ reservation.status }}">
+                    </span>
+                </p>
+
+                {% if reservation.special_requests %}
+                <div class="mt-2 p-2 bg-light border-left italic">
+                    "{{ reservation.special_requests }}"
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

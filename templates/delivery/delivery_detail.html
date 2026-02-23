@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delivery #{{ delivery.id }} - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/delivery_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container delivery-detail-container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Delivery Details</h1>
+            <p class="page-subtitle">Tracking order shipment #{{ delivery.order.id }}</p>
+        </div>
+        <span class="status-badge status-{{ delivery.status }} status-badge-lg">
+            {{ delivery.get_status_display }}
+        </span>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><i class="fas fa-map-marker-alt text-primary"></i> Location & Contact</div>
+        <div class="card-body">
+            <div class="info-grid">
+                <div>
+                    <div class="info-label">Customer</div>
+                    <div class="info-value">{{ delivery.order.user.get_full_name|default:delivery.order.user.username }}
+                    </div>
+
+                    <div class="info-label">Phone</div>
+                    <div class="info-value-sm">{{ delivery.order.user.phone|default:"Not provided" }}</div>
+                </div>
+                <div>
+                    <div class="info-label">Address</div>
+                    <div class="info-value text-primary">{{ delivery.delivery_address|default:"Campus Canteen" }}</div>
+
+                    <div class="info-label">Order Reference</div>
+                    <div class="info-value-sm">#{{ delivery.order.id }} (₹{{ delivery.order.total_amount }})</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><i class="fas fa-box text-primary"></i> Order Content</div>
+        <div class="card-body p-0">
+            {% for item in delivery.order.items.all %}
+            <div class="list-item">
+                <div class="flex items-center gap-12">
+                    <span class="text-primary font-bold">{{ item.quantity }}x</span>
+                    <span>{{ item.menu_item.name }}</span>
+                </div>
+                <div class="text-muted text-sm">₹{{ item.price }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if user.is_delivery or user.role == 'delivery' or user.is_admin_user %}
+    <div class="card">
+        <div class="card-header"><i class="fas fa-edit text-primary"></i> Update Progress</div>
+        <div class="card-body">
+            <form method="post" action="{% url 'update_delivery_status' delivery.pk %}">
+                {% csrf_token %}
+                <div class="flex gap-12 flex-wrap">
+                    <select name="status" class="form-control flex-1">
+                        {% for val, label in delivery.STATUS_CHOICES %}
+                        <option value="{{ val }}" {% if delivery.status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mt-2">
+        <a href="{% url 'delivery_list' %}" class="btn btn-secondary w-100">
+            <i class="fas fa-arrow-left"></i> Back to Deliveries
+        </a>
+    </div>
+</div>
+{% endblock %}

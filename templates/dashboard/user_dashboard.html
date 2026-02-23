@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/user_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="user-info-box">
+            <div class="nav-avatar"> {{Name}} </div>
+            <div>
+                <div class="font-bold">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-primary text-xs">{% if user.is_staff_member %}👔 Staff{% else %}🎓 Student{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-title">Menu</div>
+        <a href="{% url 'dashboard' %}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+        <a href="{% url 'menu_list' %}" class="sidebar-link"><span class="icon">🍕</span> Browse Menu</a>
+        <a href="{% url 'orders:cart' %}" class="sidebar-link"><span class="icon">🛒</span> My Cart</a>
+
+        <div class="sidebar-title">Orders</div>
+        <a href="{% url 'orders:order_list' %}" class="sidebar-link"><span class="icon">📦</span> My Orders</a>
+        <a href="{% url 'reservation_list' %}" class="sidebar-link"><span class="icon">📅</span> My Reservations</a>
+        <a href="{% url 'make_reservation' %}" class="sidebar-link"><span class="icon">➕</span> New Reservation</a>
+
+        <div class="sidebar-title">Account</div>
+        <a href="{% url 'profile' %}" class="sidebar-link"><span class="icon">👤</span> Profile</a>
+        <form action="{% url 'logout' %}" method="post" id="logout-form-user" class="hidden">{% csrf_token %}
+        </form>
+        <a href="#" class="sidebar-link text-danger"
+            onclick="document.getElementById('logout-form-user').submit(); return false;">
+            <span class="icon">🚪</span> Logout
+        </a>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Welcome back,! 👋</h1>
+                <p class="page-subtitle">Here's a summary of your canteen activity</p>
+            </div>
+            <a href="{% url 'menu_list' %}" class="btn btn-primary">🍕 Order Now</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card orange">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3>{{ total_orders }}</h3>
+                    <p>Total Orders</p>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3>₹{{ total_spent|floatformat:0 }}</h3>
+                    <p>Total Spent</p>
+                </div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-info">
+                    <h3>{{ active_orders.count }}</h3>
+                    <p>Active Orders</p>
+                </div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <h3>{{ upcoming_reservations.count }}</h3>
+                    <p>Upcoming Reservations</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Orders -->
+        {% if active_orders %}
+        <div class="card mb-3">
+            <div class="card-header">🔄 Active Orders</div>
+            <div class="card-body">
+                {% for order in active_orders %}
+                <div class="order-container animate-fade">
+                    <div class="order-header">
+                        <div>
+                            <span class="order-id">Order #{{ order.id }}</span>
+                            <span class="order-time">{{ order.created_at|timesince }} ago</span>
+                        </div>
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+
+                    <!-- Order tracker -->
+                    <div class="order-tracker">
+                        {% for step, label in order.STATUS_CHOICES %}
+                        {% if step != 'cancelled' %}
+                        <div class="tracker-step">
+                            <div
+                                class="tracker-dot {% if order.status == step %}active{% elif order.status == 'completed' or order.status == 'out_for_delivery' and step == 'ready' or order.status == 'ready' and step == 'preparing' or order.status == 'preparing' and step == 'confirmed' or order.status == 'confirmed' and step == 'pending' %}done{% endif %}">
+                                {% if step == 'pending' %}📝{% elif step == 'confirmed' %}✅
+                                {% elif step == 'preparing' %}👨‍🍳{% elif step == 'ready' %}🍽
+                                {% elif step == 'out_for_delivery' %}🚚{% elif step == 'completed' %}🎉{% endif %}
+                            </div>
+                            <div class="tracker-label">{{ label }}</div>
+                        </div>
+                        {% if not forloop.last %}<div
+                            class="tracker-line {% if order.status != 'pending' and order.status != 'cancelled' %}done{% endif %}">
+                        </div>{% endif %}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="order-meta">
+                            {{ order.items.count }} item{{ order.items.count|pluralize }} · {{
+                            order.get_order_type_display }}
+                        </div>
+                        <div class="order-actions">
+                            <span class="order-price">₹{{ order.total_amount }}</span>
+                            <a href="{% url 'orders:order_detail' order.pk %}"
+                                class="btn btn-secondary btn-sm">Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="grid-2">
+            <!-- Recent Orders -->
+            <div class="card">
+                <div class="card-header justify-between">
+                    <span>📦 Recent Orders</span>
+                    <a href="{% url 'orders:order_list' %}" class="btn btn-secondary btn-sm">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for order in recent_orders %}
+                    <a href="{% url 'orders:order_detail' order.pk %}" class="list-item">
+                        <div class="flex flex-col">
+                            <div class="font-bold">Order #{{ order.id }}</div>
+                            <div class="text-xs text-muted">{{ order.created_at|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-primary">₹{{ order.total_amount }}</div>
+                            <span class="status-badge status-{{ order.status }} text-xs">{{ order.get_status_display
+                                }}</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="empty-state">
+                        <div class="icon">📦</div>
+                        <h3>No orders yet</h3>
+                        <a href="{% url 'menu_list' %}" class="btn btn-primary btn-sm mt-2">Order Now</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Upcoming Reservations -->
+            <div class="card">
+                <div class="card-header justify-between">
+                    <span>📅 Reservations</span>
+                    <a href="{% url 'make_reservation' %}" class="btn btn-primary btn-sm">+ New</a>
+                </div>
+                <div class="card-body">
+                    {% for res in my_reservations %}
+                    <div class="reservation-item list-item">
+                        <div class="date-badge">
+                            <div class="day">{{ res.reservation_date|date:"d" }}</div>
+                            <div class="month">{{ res.reservation_date|date:"M" }}</div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-bold">{{ res.reservation_time }} · {{ res.num_guests }} guests</div>
+                            <div class="text-muted text-sm">{{ res.table|default:"Table TBD" }}</div>
+                        </div>
+                        <span class="status-badge status-{{ res.status }} text-xs">{{ res.get_status_display }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <div class="icon">📅</div>
+                        <h3>No reservations</h3>
+                        <a href="{% url 'make_reservation' %}" class="btn btn-primary btn-sm mt-2">Book a Table</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Menu -->
+        <div class="card mt-3">
+            <div class="card-header justify-between">
+                <span>🍱 Quick Order Menu</span>
+                <a href="{% url 'menu_list' %}" class="btn btn-secondary btn-sm">View Full Menu</a>
+            </div>
+            <div class="card-body">
+                <div class="quick-menu-grid">
+                    {% for item in menu_items %}
+                    <div class="quick-menu-item animate-fade">
+                        <div class="item-icon-wrapper">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="item-img">
+                            {% else %}
+                            <span class="item-placeholder-icon">{% if item.category.icon %}{{ item.category.icon }}{%
+                                else %}🍽️{% endif %}</span>
+                            {% endif %}
+                        </div>
+                        <div class="item-info">
+                            <span class="item-name">{{ item.name }}</span>
+                            <span class="item-price">₹{{ item.price }}</span>
+                        </div>
+                        <form method="post" action="{% url 'orders:add_to_cart' item.id %}" class="w-100">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm btn-icon w-100">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .quick-menu-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+            }
+
+            .quick-menu-item {
+                background: var(--bg);
+                padding: 12px;
+                border-radius: var(--radius-sm);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                transition: var(--transition);
+                border: 1px solid var(--border);
+            }
+
+            .quick-menu-item:hover {
+                transform: translateY(-3px);
+                border-color: var(--primary);
+                box-shadow: var(--shadow-sm);
+            }
+
+            .item-icon-wrapper {
+                width: 60px;
+                height: 60px;
+                background: var(--white);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 8px;
+                overflow: hidden;
+                box-shadow: var(--shadow-sm);
+            }
+
+            .item-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .item-placeholder-icon {
+                font-size: 1.5rem;
+            }
+
+            .item-name {
+                display: block;
+                font-weight: 600;
+                font-size: 0.85rem;
+                margin-bottom: 2px;
+                color: var(--dark);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                width: 100%;
+            }
+
+            .item-price {
+                display: block;
+                font-size: 0.75rem;
+                color: var(--primary);
+                font-weight: 700;
+                margin-bottom: 10px;
+            }
+        </style>
+    </main>
+</div>
+{% endblock %}

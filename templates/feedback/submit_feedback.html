@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Share Feedback - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/feedback.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header text-center">
+        <div>
+            <h1 class="page-title"><i class="fas fa-comment-dots text-primary"></i> Share Your Experience</h1>
+            <p class="page-subtitle">We value your thoughts on our food and service</p>
+        </div>
+    </div>
+
+    <div class="feedback-form-container">
+        <div class="card p-25 animate-fade">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Category</label>
+                    {{ form.category }}
+                    <p class="text-xs text-muted mt-1">What is this feedback about?</p>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Overall Rating</label>
+                    <div class="rating-group">
+                        {{ form.rating }}
+                        <div class="star-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Related Order (Optional)</label>
+                    {{ form.order }}
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label">Your Detailed Review</label>
+                    {{ form.comment }}
+                    <p class="text-xs text-muted mt-1">Minimum 10 characters for a helpful review.</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-paper-plane"></i> Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

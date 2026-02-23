@@ -1,0 +1,111 @@
+/* Feedback Styles */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-left: 6px solid var(--primary);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 15px 20px;
+}
+
+.data-table td {
+    padding: 15px 20px;
+}
+
+/* Feedback Form Styling */
+.rating-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.star-rating {
+    color: #f1c40f;
+    font-size: 1.5rem;
+    display: flex;
+    gap: 5px;
+}
+
+.feedback-form-container {
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Feedback List Styles */
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+.feedback-card {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+}
+
+.feedback-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+.feedback-user-avatar {
+    width: 45px;
+    height: 45px;
+    background: var(--primary-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.feedback-category-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(108, 92, 231, 0.1);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.feedback-comment {
+    font-style: italic;
+    opacity: 0.8;
+    line-height: 1.8;
+}
+
+.rating-scale {
+    font-size: 1rem;
+    opacity: 0.5;
+}
+
+.text-capitalize {
+    text-transform: capitalize;
+}

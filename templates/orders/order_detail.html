@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/order_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Order #{{ order.id }}</h1>
+            <p class="page-subtitle">Track your order progress</p>
+        </div>
+        <span class="status-badge status-{{ order.status }} status-badge-lg">
+            {{ order.get_status_display }}
+        </span>
+    </div>
+
+    <div class="grid-2">
+        <div class="flex flex-col">
+            <!-- Progress Tracker -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-shipping-fast text-primary"></i> Live Status
+                </div>
+                <div class="card-body">
+                    <div class="order-tracker">
+                        {% for step, label in order.STATUS_CHOICES %}
+                        {% if step != 'cancelled' %}
+                        <div class="tracker-step">
+                            <div
+                                class="tracker-dot {% if order.status == step %}active{% elif order.status == 'completed' or order.status == 'delivered' or order.status == 'out_for_delivery' and step == 'ready' or order.status == 'ready' and step == 'preparing' or order.status == 'preparing' and step == 'confirmed' or order.status == 'confirmed' and step == 'pending' %}done{% endif %}">
+                                {% if step == 'pending' %}📝{% elif step == 'confirmed' %}✅
+                                {% elif step == 'preparing' %}👨‍🍳{% elif step == 'ready' %}🍽
+                                {% elif step == 'out_for_delivery' %}🚚{% elif step == 'completed' %}🎉{% endif %}
+                            </div>
+                            <div class="tracker-label">{{ label }}</div>
+                        </div>
+                        {% if not forloop.last %}
+                        <div
+                            class="tracker-line {% if order.status != 'pending' and order.status != 'cancelled' %}done{% endif %}">
+                        </div>
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-utensils text-primary"></i> Order Items
+                </div>
+                <div class="card-body p-0">
+                    {% for item in order.items.all %}
+                    <div class="list-item">
+                        <div class="flex flex-col">
+                            <div class="font-bold">{{ item.quantity }}x {{ item.menu_item.name }}</div>
+                            <div class="text-muted text-xs">₹{{ item.price }} per unit</div>
+                        </div>
+                        <div class="font-bold text-primary">₹{{ item.subtotal }}</div>
+                    </div>
+                    {% endfor %}
+                    <div class="p-25 flex justify-between items-center order-total-box">
+                        <span class="font-bold text-lg">Total Amount</span>
+                        <span class="font-bold text-primary text-2xl">₹{{ order.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col">
+            <!-- Info Box -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-info-circle text-primary"></i> Information
+                </div>
+                <div class="card-body">
+                    <div class="flex flex-col gap-3">
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Order ID</div>
+                            <div class="font-bold">#{{ order.id }}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Date & Time</div>
+                            <div class="text-sm">{{ order.created_at|date:"M d, Y · H:i" }}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Order Type</div>
+                            <div class="text-sm">{{ order.get_order_type_display }}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Payment Method</div>
+                            <div class="text-sm">
+                                {{ order.get_payment_method_display }}
+                                {% if order.payment_status == 'completed' %}
+                                <span class="badge badge-success ml-1">Paid</span>
+                                {% else %}
+                                <span class="badge badge-warning ml-1">Pending</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if order.delivery_address %}
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Delivery Address</div>
+                            <div class="text-sm">{{ order.delivery_address }}</div>
+                        </div>
+                        {% endif %}
+                        {% if order.special_instructions %}
+                        <div>
+                            <div class="text-xs text-muted font-bold uppercase tracking-wider">Instructions</div>
+                            <div class="text-sm italic">"{{ order.special_instructions }}"</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if order.status == 'pending' %}
+            <form method="post" action="{% url 'orders:cancel_order' order.id %}" class="mb-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger w-100">
+                    <i class="fas fa-times"></i> Cancel Order
+                </button>
+            </form>
+            {% endif %}
+
+            <a href="{% url 'orders:order_list' %}" class="btn btn-secondary w-100">
+                <i class="fas fa-arrow-left"></i> Back to My Orders
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

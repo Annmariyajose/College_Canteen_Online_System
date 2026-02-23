@@ -1,0 +1,84 @@
+{% load static %}
+<footer class="main-footer">
+    <div class="footer-container">
+        <div class="footer-grid">
+            <!-- Brand Section -->
+            <div class="footer-brand-section">
+                <a href="{% url 'home' %}" class="footer-logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>CampusCanteen</span>
+                </a>
+                <p class="footer-tagline">
+                    Elevating the campus dining experience with fresh ingredients, quick service, and a passion for
+                    great food.
+                </p>
+                <div class="footer-social">
+                    <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="footer-links-section">
+                <h3 class="footer-heading">Menu Highlights</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'menu_list' %}">Today's Specials</a></li>
+                    <li><a href="{% url 'menu_list' %}">Breakfast</a></li>
+                    <li><a href="{% url 'menu_list' %}">Lunch Corner</a></li>
+                    <li><a href="{% url 'menu_list' %}">Evening Snacks</a></li>
+                    <li><a href="{% url 'menu_list' %}">Beverages</a></li>
+                </ul>
+            </div>
+
+            <!-- Services -->
+            <div class="footer-links-section">
+                <h3 class="footer-heading">Our Services</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'orders:cart' %}">Online Ordering</a></li>
+                    <li><a href="{% url 'reservation_list' %}">Table Reservation</a></li>
+                    <li><a href="{% url 'orders:order_list' %}">Order Tracking</a></li>
+                    <li><a href="{% url 'submit_feedback' %}">Share Feedback</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact/Support -->
+            <div class="footer-links-section">
+                <h3 class="footer-heading">Get in Touch</h3>
+                <ul class="footer-contact">
+                    <li>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Campus Main Block, Ground Floor</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-phone-alt"></i>
+                        <span>+91 98765 43210</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <span>support@campuscanteen.com</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-clock"></i>
+                        <span>Mon - Sat: 8:00 AM - 9:00 PM</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p class="copyright">&copy; 2026 CampusCanteen Management System. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">Privacy Policy</a>
+                    <span class="dot"></span>
+                    <a href="#">Terms of Service</a>
+                    <span class="dot"></span>
+                    <a href="#">License</a>
+                </div>
+                <p class="developer">Made with <i class="fas fa-heart text-danger"></i> for Students</p>
+            </div>
+        </div>
+    </div>
+</footer>

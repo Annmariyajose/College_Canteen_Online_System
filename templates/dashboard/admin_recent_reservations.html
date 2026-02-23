@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Recent Reservations</h1>
+            <p class="page-subtitle">Track and manage all table bookings</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-calendar-check text-success"></i> Reservations List
+        </div>
+
+        <div class="card-body p-0">
+            {% if reservations %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations %}
+                    <tr>
+                        <td class="font-bold">#{{ res.id }}</td>
+                        <td>{{ res.user.username }}</td>
+                        <td>{{ res.reservation_date|date:"M d, Y" }}</td>
+                        <td>{{ res.reservation_time }}</td>
+                        <td>
+                            <span class="status-badge status-{{ res.status }}">
+                                {{ res.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex gap-10 items-center">
+                                <form method="post" action="{% url 'update_reservation_status' res.id %}"
+                                    class="flex gap-10">
+                                    {% csrf_token %}
+                                    <select name="status" class="table-select">
+                                        {% for val, label in RESERVATION_STATUS_CHOICES %}
+                                        <option value="{{ val }}" {% if res.status == val %}selected{% endif %}>{{ label}}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center p-25 text-muted">No reservations available.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

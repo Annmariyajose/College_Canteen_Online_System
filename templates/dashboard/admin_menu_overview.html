@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Menu Overview</h1>
+            <p class="page-subtitle">Quick view of all items in the canteen</p>
+        </div>
+        <div>
+            <a href="{% url 'menu_list' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-edit"></i> Full Menu View
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================== MENU SECTION ===================== -->
+    <div class="card">
+        <div class="card-header">
+            <span>🍱 Canteen Items</span>
+        </div>
+        <div class="card-body">
+            <div class="quick-menu-grid">
+                {% for item in all_menu_items %}
+                <div class="quick-menu-item animate-fade">
+                    <div class="item-icon-wrapper">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="item-img">
+                        {% else %}
+                        <span class="item-placeholder-icon">{% if item.category.icon %}{{ item.category.icon }}{% else %}🍽️{% endif %}</span>
+                        {% endif %}
+                    </div>
+                    <div class="item-info">
+                        <span class="item-name">{{ item.name }}</span>
+                        <span class="item-price">₹{{ item.price }}</span>
+                        <span class="text-xs text-muted">{{ item.category.name }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center p-25 text-muted w-100">No items in menu.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

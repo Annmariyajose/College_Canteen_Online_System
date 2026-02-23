@@ -1,0 +1,81 @@
+/* Order Detail Styles */
+
+.order-tracker {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    position: relative;
+    padding: 0 10px;
+}
+
+.tracker-step {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.tracker-dot {
+    width: 40px;
+    height: 40px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    transition: var(--transition);
+}
+
+.tracker-dot.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    transform: scale(1.1);
+}
+
+.tracker-dot.done {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+}
+
+.tracker-line {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    height: 2px;
+    background: var(--border);
+    z-index: 1;
+}
+
+.tracker-line.done {
+    background: var(--success);
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+@media (max-width: 768px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.status-badge-lg {
+    font-size: 0.9rem;
+    padding: 10px 20px;
+}
+
+.order-total-box {
+    background: var(--bg);
+}
+
+.text-2xl {
+    font-size: 1.5rem;
+}

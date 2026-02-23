@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Menu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/menu_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">🍕 Our Menu</h1>
+            <p class="page-subtitle">Fresh food, made with love every day</p>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <form method="get" class="filter-bar animate-fade">
+        <input type="text" name="search" value="{{ search_query }}" placeholder="🔍 Search dishes..."
+            class="search-input">
+        <div class="flex gap-20 flex-wrap">
+            <a href="{% url 'menu_list' %}"
+                class="filter-pill {% if not selected_category and not veg_only %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="?category={{ cat.id }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                class="filter-pill {% if selected_category == cat.id|stringformat:'s' %}active{% endif %}">
+                {{ cat.icon }} {{ cat.name }}
+            </a>
+            {% endfor %}
+            <a href="?veg=1" class="filter-pill {% if veg_only %}active{% endif %}">🌱 Veg Only</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+
+    <!-- Recently Ordered / Pick Again -->
+    {% if frequent_items %}
+    <div class="mb-4">
+        <h2 class="section-title text-xl mb-2">🕒 Choose Again: From Your Orders</h2>
+        <div class="frequent-grid">
+            {% for item in frequent_items %}
+            <div class="frequent-card">
+                <div class="frequent-icon">
+                    {% if item.category.icon %}{{ item.category.icon }}{% else %}🍽️{% endif %}
+                </div>
+                <div class="frequent-info">
+                    <div class="font-bold text-sm">{{ item.name }}</div>
+                    <div class="text-xs text-primary">₹{{ item.price }}</div>
+                </div>
+                <form method="post" action="{% url 'orders:add_to_cart' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm btn-circle">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% endif %}
+
+    <!-- Items -->
+    {% if items %}
+    <div class="food-grid">
+        {% for item in items %}
+        <div class="food-card animate-fade">
+            <div class="food-card-img-wrapper">
+                {% if item.image %}
+                <a href="{% url 'menu_detail' item.pk %}">
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="food-card-img">
+                </a>
+                {% else %}
+                <div class="food-card-placeholder-content">
+                    <div class="placeholder-main-icon">
+                        {% if item.category.icon %}{{ item.category.icon }}{% else %}🍽️{% endif %}
+                    </div>
+                    <h4 class="placeholder-name">{{ item.name }}</h4>
+                    <form method="post" action="{% url 'orders:add_to_cart' item.id %}" class="placeholder-quick-add">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-circle btn-sm shadow-lg" title="Add to Cart">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+                <div class="food-card-price-tag">₹{{ item.price }}</div>
+            </div>
+
+            <div class="food-card-content">
+                <div class="flex items-center gap-20 mb-1 flex-wrap">
+                    <span class="text-primary text-xs font-bold uppercase tracking-wider">{{ item.category.name }}</span>
+                    {% if item.is_vegetarian %}
+                    <span class="badge-veg">🌱 Veg</span>
+                    {% else %}
+                    <span class="badge-nonveg">🔴 Non-Veg</span>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'menu_detail' item.pk %}">
+                    <h3 class="food-card-title text-dark">{{ item.name }}</h3>
+                </a>
+
+                <p class="food-card-desc">{{ item.description|default:"Fresh and delicious." }}</p>
+
+                {% if item.preparation_time %}
+                <p class="text-muted text-xs mb-2">⏱ {{ item.preparation_time }} min prep</p>
+                {% endif %}
+
+                <div class="rating-stars mb-2">
+                    <i class="fas fa-star"></i> <span>{{ item.rating|default:"4.5" }}</span>
+                    <span class="text-muted text-xs ms-1">({{ item.total_reviews|default:"12" }} reviews)</span>
+                </div>
+
+                <div class="food-card-footer-action">
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'orders:add_to_cart' item.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-cart-plus"></i> Add {{ item.name }} • ₹{{ item.price }}
+                        </button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline w-100">
+                        Login to Order • ₹{{ item.price }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state animate-fade">
+        <div class="icon">🔍</div>
+        <h3>No items found</h3>
+        <p>Try adjusting your search or filters</p>
+        <a href="{% url 'menu_list' %}" class="btn btn-primary mt-2">Clear Filters</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

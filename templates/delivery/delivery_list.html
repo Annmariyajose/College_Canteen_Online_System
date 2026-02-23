@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if user.is_admin_user %}All Deliveries{% else %}My Deliveries{% endif %} - CampusCanteen{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/delivery_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">🚚 {% if user.is_admin_user %}All Deliveries{% else %}My Deliveries{% endif %}</h1>
+            <p class="page-subtitle">Track and manage order shipments</p>
+        </div>
+    </div>
+
+    <div class="card p-0">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        {% if user.is_admin_user %}<th>Delivery Person</th>{% endif %}
+                        <th>Customer</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Assigned At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for delivery in deliveries %}
+                    <tr>
+                        <td class="font-bold text-primary">#{{ delivery.order.id }}</td>
+                        {% if user.is_admin_user %}
+                        <td>
+                            {% if delivery.delivery_person %}
+                            <div class="font-bold">{{
+                                delivery.delivery_person.get_full_name|default:delivery.delivery_person.username }}
+                            </div>
+                            {% else %}
+                            <span class="text-danger font-bold">Not Assigned</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        <td>{{ delivery.order.user.username }}</td>
+                        <td class="address-cell">{{ delivery.delivery_address|default:"Campus Canteen" }}</td>
+                        <td>
+                            <span class="status-badge status-{{ delivery.status }}">
+                                {{ delivery.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-xs text-muted">{{ delivery.assigned_at|date:"d M, H:i" }}</td>
+                        <td>
+                            <a href="{% url 'delivery_detail' delivery.pk %}"
+                                class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_admin_user %}7{% else %}6{% endif %}">
+                            <div class="empty-state">
+                                <i class="fas fa-truck-loading icon"></i>
+                                <h3>No deliveries found</h3>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

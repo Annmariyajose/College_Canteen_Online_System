@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container animate-fade">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">👤 My Profile</h1>
+            <p class="page-subtitle">Manage your account information and preferences</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-columns"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="grid-2">
+        <!-- Avatar & Info Card -->
+        <div class="flex flex-col">
+            <div class="card p-25 text-center">
+                <div class="nav-avatar profile-avatar-lg">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:user.username|first|upper }}
+                </div>
+                <h2 class="font-bold mb-1">{{ user.get_full_name|default:user.username }}</h2>
+                <div class="mb-3">
+                    <span
+                        class="status-badge {% if user.role == 'student' %}status-confirmed{% elif user.role == 'staff' %}status-preparing{% elif user.role == 'delivery' %}status-pending{% else %}status-ready{% endif %}">
+                        {% if user.role == 'student' %}🎓
+                        {% elif user.role == 'staff' %}👔
+                        {% elif user.role == 'delivery' %}🚚
+                        {% else %}👑{% endif %}
+                        {{ user.get_role_display }}
+                    </span>
+                </div>
+
+                <hr class="divider">
+
+                <div class="text-left flex flex-col gap-2 mt-2">
+                    <div class="text-sm text-secondary"><i class="fas fa-envelope text-primary mr-1 icon-w-20"></i> {{ user.email }}</div>
+                    <div class="text-sm text-secondary"><i class="fas fa-phone text-primary mr-1 icon-w-20"></i> {{user.phone }}</div>
+                    {% if user.department %}
+                    <div class="text-sm text-secondary"><i class="fas fa-university text-primary mr-1 icon-w-20"></i> {{user.department }}</div>
+                    {% endif %}
+                    {% if user.student_id %}
+                    <div class="text-sm text-secondary"><i class="fas fa-id-card text-primary mr-1 icon-w-20"></i> {{user.student_id }}</div>
+                    {% endif %}
+                    <div class="text-sm text-muted mt-1"><i class="fas fa-calendar-alt mr-1 icon-w-20"></i>Joined {{ user.date_joined|date:"M Y" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-edit text-primary"></i> Edit Profile Information
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="flex flex-col gap-3">
+                        {% for field in form %}
+                        <div class="form-group">
+                            <label class="form-label">{{ field.label }}</label>
+                            {% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'email' %}
+                            <div class="input-wrapper">{{ field }}</div>
+                            {% elif field.name == 'phone' or field.name == 'department' or field.name == 'student_id' %}
+                            <div class="input-wrapper">{{ field }}</div>
+                            {% else %}
+                            {{ field }}
+                            {% endif %}
+                            {% if field.errors %}
+                            <div class="text-danger text-xs mt-1">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

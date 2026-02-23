@@ -1,0 +1,47 @@
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reservation.css' %}">
+{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="header">
+            <h1>CampusCanteen</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.username }},</p>
+
+            {% if reservation.status == 'pending' %}
+            <p>We have received your table reservation request. Our team is currently reviewing it, and we'll notify you
+                once it's confirmed.</p>
+            {% elif reservation.status == 'confirmed' %}
+            <p>Great news! Your table reservation has been <strong>confirmed</strong>. We look forward to seeing you!
+            </p>
+            {% elif reservation.status == 'cancelled' %}
+            <p>Your reservation Request #{{ reservation.id }} has been cancelled.</p>
+            {% endif %}
+
+            <div class="details">
+                <h3>Reservation Details:</h3>
+                <p><strong>Reservation ID:</strong> #{{ reservation.id }}</p>
+                <p><strong>Date:</strong> {{ reservation.reservation_date }}</p>
+                <p><strong>Time:</strong> {{ reservation.reservation_time|default:reservation.time_slot }}</p>
+                <p><strong>Guests:</strong> {{ reservation.num_guests }}</p>
+                {% if reservation.table %}
+                <p><strong>Table:</strong> {{ reservation.table.table_number }} ({{ reservation.table.location }})</p>
+                {% endif %}
+                <p><strong>Status:</strong> <span class="status {{ reservation.status }}">{{ reservation.get_status_display }}</span></p>
+            </div>
+
+            <p>If you have any questions or need to make changes, please visit your dashboard.</p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ request.scheme }}://{{ request.get_host }}{% url 'reservation_list' %}" class="btn">View My
+                    Reservations</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 CampusCanteen Management System. All rights reserved.</p>
+            <p>This is an automated email, please do not reply.</p>
+        </div>
+    </div>
